@@ -209,7 +209,7 @@ $("backup").onclick=async()=>{
  if(!stars.length)return say("Belum ada bintang buat di-backup.");
  try{
   const d=await window.claude?.use("downloads");
-  if(!d)return say("Backup nggak tersedia di tampilan ini.");
+  if(!d){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(stars)],{type:"application/json"}));a.download="sky-full-of-thoughts-backup.json";document.body.append(a);a.click();a.remove();return say("File backup sudah disiapkan.")}
   await d.save({filename:"sky-full-of-thoughts-backup.json",data:JSON.stringify(stars)});
   say("File backup sudah disiapkan.");
  }catch(e){say("Backup belum jadi. Coba lagi.")}
