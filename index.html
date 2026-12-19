@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Sky Full of Thoughts</title>
 <meta name="claude:search" content="Jurnal perasaan berbentuk langit malam. Tiap tulisan jadi bintang berwarna sesuai rasanya, bisa dikunci sampai waktu tertentu, lalu dibuka lagi. Mood journal dan kapsul waktu.">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;1,9..144,400&family=Caveat:wght@500&family=Nunito:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Farmhouse;src:url(fonts/farmhouse.ttf) format("truetype"),url(fonts/farmhouse.otf) format("opentype");font-display:swap}
+@font-face{font-family:Frenchpress;src:url(fonts/frenchpress.ttf) format("truetype"),url(fonts/frenchpress.otf) format("opentype");font-display:swap}
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:#1d2148;color:#f3efff;font:400 16px/1.6 Fraunces,Georgia,serif}
@@ -81,9 +83,21 @@ textarea{min-height:76px}
 @keyframes bub{0%{opacity:0;transform:scale(.8)}10%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:max-content;max-width:80vw;background:#fbf7ff;color:#22244a;border-radius:16px;padding:16px 22px;text-align:center;box-shadow:0 8px 30px #0008;animation:fadein .25s}
 @keyframes fadein{from{opacity:0}}
-.songs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(92vw,380px);background:#fbf7ff;color:#22244a;border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px #0008}
-.songs a{display:block;color:#3b3f8f;padding:5px 0}
-.songs button{float:right;background:none;border:0;padding:0 4px;color:#22244a}
+.mood,#badge{font-family:Nunito,system-ui,sans-serif;font-weight:700}
+textarea{font-family:Fraunces,Georgia,serif;font-size:1.05rem;line-height:1.5}
+textarea::placeholder{font-family:Farmhouse,Caveat,"Segoe Print",cursive;font-size:1.3rem;color:#9a96c4;opacity:1}
+#dt{font-family:Frenchpress,Caveat,"Segoe Print",cursive;font-size:1.4rem;line-height:1.35}
+#lock{font-size:16px}
+.explore{color-scheme:light;background:#f4ecd8;color:#3a2f25;border-radius:18px;padding:14px;margin-top:22px;font-size:.85rem}
+.explore,.explore *{font-family:"DM Mono",ui-monospace,Menlo,monospace}
+.explore h2{font-family:Fraunces,Georgia,serif;font-style:italic;font-weight:400;font-size:1.3rem;color:#6b4f3a;margin:0 0 4px;text-align:left}
+.explore .cap{margin:0 0 8px;font-size:.75rem;color:#8a6f55}
+.pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}
+.pickers select{width:100%;min-width:0;font-size:16px;padding:8px;background:#fffaf0;color:#3a2f25;border:1px solid #cdbb96;border-radius:10px}
+#rand{border-color:#b8860b;background:radial-gradient(#ffe9a8,#f0cf7a 70%);color:#3a2f25;margin:4px auto 14px}
+#rand::before{color:#7a4f00}
+.past{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.past button{border:1px solid #cdbb96;border-radius:10px;background:#fffaf0;color:#6b4f3a;padding:8px 2px;font-size:12px}
 </style>
 </head>
 <body>
@@ -107,8 +121,10 @@ textarea{min-height:76px}
 </div>
 <p id="status" role="status"></p>
 <section class="explore"><h2>Buka kenangan</h2>
+<p class="cap">Mau bintang dari mana? Kosongin aja kalau mau acak total.</p>
 <div class="row pickers"><select id="fm" aria-label="Saring emosi"><option value="">Semua emosi</option></select><select id="fd" aria-label="Saring tanggal"><option value="">Semua tanggal</option></select><select id="fb" aria-label="Saring bulan"><option value="">Semua bulan</option></select><select id="fy" aria-label="Saring tahun"><option value="">Semua tahun</option></select></div>
 <div class="row"><button id="rand">Jatuhkan bintang acak</button></div>
+<p class="cap">Atau loncat ke waktu tertentu</p>
 <div class="past"><button id="yday">↺ Kemarin</button><button id="month">↺ Sebulan lalu</button><button id="year">↺ Setahun lalu</button></div>
 </section>
 <div class="row tools"><button id="backup">Backup</button><button id="restore">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div>
@@ -206,17 +222,6 @@ function glow(b,s,locked){
  e.append(d,document.createElement("br"),t);sky.append(e);
  setTimeout(()=>{e.remove();b.classList.remove("glow")},4000);
 }
-const SONGS=[[["Happy","Pharrell Williams"],["Can't Stop the Feeling!","Justin Timberlake"]],[["Nuvole Bianche","Ludovico Einaudi"],["Sampai Jadi Debu","Banda Neira"]],[["Someone Like You","Adele"],["Hati-Hati di Jalan","Tulus"]],[["Weightless","Marconi Union"],["Fix You","Coldplay"]],[["One Step Closer","Linkin Park"],["good 4 u","Olivia Rodrigo"]],[["Ribs","Lorde"],["Landslide","Fleetwood Mac"]],[["Mad World","Gary Jules"],["bury a friend","Billie Eilish"]],[["Creep","Radiohead"],["Lithium","Nirvana"]],[["Fade Into You","Mazzy Star"],["No Surprises","Radiohead"]],[["Banana Pancakes","Jack Johnson"],["Maria También","Khruangbin"]],[["Akad","Payung Teduh"],["Photograph","Ed Sheeran"]]];
-function suggest(i){
- document.querySelector(".songs")?.remove();
- const c=document.createElement("div"),x=document.createElement("button"),t=document.createElement("strong");
- c.className="songs";c.setAttribute("role","status");
- x.textContent="✕";x.setAttribute("aria-label","Tutup");x.onclick=()=>c.remove();
- t.textContent="Lagu buat rasa "+M[i][0].toLowerCase();
- c.append(x,t);
- for(const [n,a] of SONGS[i]){const l=document.createElement("a");l.href="https://open.spotify.com/search/"+encodeURIComponent(n+" "+a);l.target="_blank";l.rel="noopener noreferrer";l.textContent="♪ "+n+" — "+a;c.append(l)}
- document.body.append(c);
-}
 $("yday").onclick=()=>{
  if($("rand").disabled)return;
  const t=new Date();t.setDate(t.getDate()-1);
@@ -254,7 +259,7 @@ $("save").onclick=async()=>{
  try{
   if(col)await col.doc(id).set(s);
   else{stars.push({id,...s});try{local()}catch(e){stars.pop();throw e}render()}
-  $("text").value="";pick(null);$("lock").value="0";$("status").textContent="Bintangmu sudah terbang.";suggest(s.mood);
+  $("text").value="";pick(null);$("lock").value="0";$("status").textContent="Bintangmu sudah terbang.";
  }catch(e){$("status").textContent="Belum tersimpan. Tulisanmu masih ada, coba lagi."}
  $("save").disabled=false;
 };
