@@ -61,6 +61,29 @@ dialog button{background:#e8e3f7}
 .open .paper{transform:translateY(-90px)}
 .open .seal{opacity:0}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
+main{padding:12px 16px}
+h1{font-size:1.5rem}
+main>p{margin:0 0 8px}
+#sky{height:180px;border-radius:120px 120px 14px 14px}
+textarea{min-height:76px}
+.row{margin:8px 0}
+.send{margin-top:8px;padding-top:8px}
+#save{margin-top:8px;padding:10px}
+.past{gap:14px;flex-wrap:wrap;margin:6px 0 4px}
+.explore h2{font-size:1rem;font-weight:500;color:#bdb8e0;margin:18px 0 0;text-align:center}
+.star.glow{animation:glow 4s ease-out}
+.star.lock.glow::after{box-shadow:0 0 14px var(--c)}
+@keyframes glow{0%,65%{transform:scale(1.6);text-shadow:0 0 8px var(--c),0 0 20px var(--c),0 0 40px var(--c)}100%{transform:scale(1)}}
+.bubble{position:absolute;z-index:3;max-width:170px;margin:0;background:#fbf7ff;color:#22244a;border-radius:14px;padding:5px 10px;font-size:.75rem;line-height:1.35;pointer-events:none;animation:bub 4s forwards}
+.bubble span{color:#77749c;font-style:italic}
+.bubble::after{content:"";position:absolute;top:14px;width:8px;height:8px;border-radius:50%;background:#fbf7ff}
+.bubble.r::after{left:-11px}.bubble.l::after{right:-11px}
+@keyframes bub{0%{opacity:0;transform:scale(.8)}10%{opacity:1;transform:scale(1)}70%{opacity:1}100%{opacity:0}}
+.toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;width:max-content;max-width:80vw;background:#fbf7ff;color:#22244a;border-radius:16px;padding:16px 22px;text-align:center;box-shadow:0 8px 30px #0008;animation:fadein .25s}
+@keyframes fadein{from{opacity:0}}
+.songs{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:15;width:min(92vw,380px);background:#fbf7ff;color:#22244a;border-radius:16px;padding:12px 14px;box-shadow:0 8px 30px #0008}
+.songs a{display:block;color:#3b3f8f;padding:5px 0}
+.songs button{float:right;background:none;border:0;padding:0 4px;color:#22244a}
 </style>
 </head>
 <body>
@@ -68,10 +91,6 @@ dialog button{background:#e8e3f7}
 <h1>Sky Full of Thoughts</h1>
 <p>Tulis apa yang kamu rasain. Tiap tulisan jadi satu bintang.</p>
 <div id="sky"><div id="empty">Memuat langitmu…</div></div>
-<p id="tip" aria-live="polite"></p>
-<div class="row pickers"><select id="fm" aria-label="Saring emosi"><option value="">Semua emosi</option></select><select id="fd" aria-label="Saring tanggal"><option value="">Semua tanggal</option></select><select id="fb" aria-label="Saring bulan"><option value="">Semua bulan</option></select><select id="fy" aria-label="Saring tahun"><option value="">Semua tahun</option></select></div>
-<div class="row"><button id="rand">Jatuhkan bintang acak</button></div>
-<div class="past"><button id="month">↺ Sebulan lalu</button><button id="year">↺ Setahun lalu</button></div>
 <textarea id="text" maxlength="5000" aria-label="Isi tulisan" placeholder="Lagi kepikiran apa?"></textarea>
 <div class="row" id="moods"></div>
 <div class="send">
@@ -87,6 +106,11 @@ dialog button{background:#e8e3f7}
 <button class="main" id="save" disabled>Terbangkan</button>
 </div>
 <p id="status" role="status"></p>
+<section class="explore"><h2>Buka kenangan</h2>
+<div class="row pickers"><select id="fm" aria-label="Saring emosi"><option value="">Semua emosi</option></select><select id="fd" aria-label="Saring tanggal"><option value="">Semua tanggal</option></select><select id="fb" aria-label="Saring bulan"><option value="">Semua bulan</option></select><select id="fy" aria-label="Saring tahun"><option value="">Semua tahun</option></select></div>
+<div class="row"><button id="rand">Jatuhkan bintang acak</button></div>
+<div class="past"><button id="yday">↺ Kemarin</button><button id="month">↺ Sebulan lalu</button><button id="year">↺ Setahun lalu</button></div>
+</section>
 <div class="row tools"><button id="backup">Backup</button><button id="restore">Restore</button><input type="file" id="file" accept=".json,application/json" hidden></div>
 </main>
 <dialog id="dlg">
@@ -95,7 +119,7 @@ dialog button{background:#e8e3f7}
 <div class="row"><button id="close">Tutup</button><button id="del">Hapus</button></div>
 </dialog>
 <script>
-const M=[["Senang","#ffd978"],["Tenang","#8fe3cf"],["Sedih","#8fb8ff"],["Cemas","#c9a2ff"],["Marah","#ff8f8f"],["Campur aduk","#ffb3dc"],["Takut","#ffae6b"],["Jijik","#b5e06a"],["Hampa","#c4c6d4"]];
+const M=[["Senang","#ffd978"],["Tenang","#8fe3cf"],["Sedih","#8fb8ff"],["Cemas","#c9a2ff"],["Marah","#ff8f8f"],["Campur aduk","#ffb3dc"],["Takut","#ffae6b"],["Jijik","#b5e06a"],["Hampa","#c4c6d4"],["Biasa aja","#d9d2c0"],["Terharu","#ff9fb2"]];
 const $=id=>document.getElementById(id);
 let mood=null,stars=[],col=null,current=null;
 M.forEach(([n,c],i)=>{
@@ -128,8 +152,7 @@ function render(){
   b.style.setProperty("--c",(M[s.mood]||M[0])[1]);
   const info=date(s.at)+(locked?", terkunci sampai "+date(s.open):"");
   b.setAttribute("aria-label",info);b.title=info;b.dataset.id=s.id;
-  b.onmouseenter=b.onfocus=b.onclick=()=>$("tip").textContent=info;
-  b.onmouseleave=b.onblur=()=>$("tip").textContent="";
+  b.onclick=()=>glow(b,s,locked);
   sky.append(b);
  }
 }
@@ -167,8 +190,40 @@ function ago(months,label){
  const exact=near.filter(s=>new Date(s.at).toDateString()===t.toDateString());
  const a=exact.length?exact:near;
  if(a.length)fall(a[Math.random()*a.length|0]);
- else $("tip").textContent="Belum ada bintang yang bisa dibuka dari sekitar "+label+" lalu.";
+ else toast("Belum ada bintang dari sekitar "+label+" lalu.");
 }
+function toast(t){const e=document.createElement("div");e.className="toast";e.setAttribute("role","status");e.textContent=t;e.onclick=()=>e.remove();document.body.append(e);setTimeout(()=>e.remove(),3000)}
+function glow(b,s,locked){
+ const sky=$("sky"),w=sky.clientWidth,h=sky.clientHeight;
+ sky.querySelectorAll(".bubble").forEach(x=>x.remove());
+ sky.querySelectorAll(".glow").forEach(x=>x.classList.remove("glow"));
+ void b.offsetWidth;b.classList.add("glow");
+ const cx=b.offsetLeft+17,cy=b.offsetTop+17,left=cx>w*.55,e=document.createElement("div"),d=document.createElement("b"),t=document.createElement("span");
+ e.className="bubble "+(left?"l":"r");
+ e.style.top=Math.min(Math.max(cy-20,4),h-50)+"px";
+ e.style[left?"right":"left"]=(left?w-cx+22:cx+22)+"px";
+ d.textContent=day(s.at);t.textContent=locked?"Terkunci sampai "+date(s.open):clock(s.at);
+ e.append(d,document.createElement("br"),t);sky.append(e);
+ setTimeout(()=>{e.remove();b.classList.remove("glow")},4000);
+}
+const SONGS=[[["Happy","Pharrell Williams"],["Can't Stop the Feeling!","Justin Timberlake"]],[["Nuvole Bianche","Ludovico Einaudi"],["Sampai Jadi Debu","Banda Neira"]],[["Someone Like You","Adele"],["Hati-Hati di Jalan","Tulus"]],[["Weightless","Marconi Union"],["Fix You","Coldplay"]],[["One Step Closer","Linkin Park"],["good 4 u","Olivia Rodrigo"]],[["Ribs","Lorde"],["Landslide","Fleetwood Mac"]],[["Mad World","Gary Jules"],["bury a friend","Billie Eilish"]],[["Creep","Radiohead"],["Lithium","Nirvana"]],[["Fade Into You","Mazzy Star"],["No Surprises","Radiohead"]],[["Banana Pancakes","Jack Johnson"],["Maria También","Khruangbin"]],[["Akad","Payung Teduh"],["Photograph","Ed Sheeran"]]];
+function suggest(i){
+ document.querySelector(".songs")?.remove();
+ const c=document.createElement("div"),x=document.createElement("button"),t=document.createElement("strong");
+ c.className="songs";c.setAttribute("role","status");
+ x.textContent="✕";x.setAttribute("aria-label","Tutup");x.onclick=()=>c.remove();
+ t.textContent="Lagu buat rasa "+M[i][0].toLowerCase();
+ c.append(x,t);
+ for(const [n,a] of SONGS[i]){const l=document.createElement("a");l.href="https://open.spotify.com/search/"+encodeURIComponent(n+" "+a);l.target="_blank";l.rel="noopener noreferrer";l.textContent="♪ "+n+" — "+a;c.append(l)}
+ document.body.append(c);
+}
+$("yday").onclick=()=>{
+ if($("rand").disabled)return;
+ const t=new Date();t.setDate(t.getDate()-1);
+ const a=stars.filter(s=>!(s.open>Date.now())&&new Date(s.at).toDateString()===t.toDateString());
+ if(a.length)fall(a[Math.random()*a.length|0]);
+ else toast("Nggak ada bintang dari kemarin.");
+};
 $("month").onclick=()=>ago(1,"sebulan");
 $("year").onclick=()=>ago(12,"setahun");
 $("close").onclick=()=>$("dlg").close();
@@ -176,7 +231,7 @@ $("rand").onclick=()=>{
  const fit=(id,v)=>$(id).value===""||+$(id).value===v;
  const a=stars.filter(s=>{const d=new Date(s.at);return !(s.open>Date.now())&&fit("fm",s.mood)&&fit("fd",d.getDate())&&fit("fb",d.getMonth())&&fit("fy",d.getFullYear())});
  if(a.length)fall(a[Math.random()*a.length|0]);
- else $("status").textContent="Nggak ada bintang yang bisa dibuka untuk pilihan itu.";
+ else toast("Nggak ada bintang yang bisa dibuka untuk pilihan itu.");
 };
 function local(){localStorage.setItem("langit",JSON.stringify(stars))}
 $("del").onclick=async()=>{
@@ -199,7 +254,7 @@ $("save").onclick=async()=>{
  try{
   if(col)await col.doc(id).set(s);
   else{stars.push({id,...s});try{local()}catch(e){stars.pop();throw e}render()}
-  $("text").value="";pick(null);$("lock").value="0";$("status").textContent="Bintangmu sudah terbang.";
+  $("text").value="";pick(null);$("lock").value="0";$("status").textContent="Bintangmu sudah terbang.";suggest(s.mood);
  }catch(e){$("status").textContent="Belum tersimpan. Tulisanmu masih ada, coba lagi."}
  $("save").disabled=false;
 };
